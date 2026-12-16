@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14161a"/>
+      <stop offset="100%" stop-color="#090a0c"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="14" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- Obsidian Tile -->
+  <rect width="64" height="64" rx="15" fill="url(#bgGrad)"/>
+  <rect x="2" y="2" width="60" height="60" rx="13.5" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.2"/>
+  <!-- Outer Cipher Dial Ring with 4 Quadrant Breaks (4 keywords) -->
+  <path d="M22 10.6 A23 23 0 0 1 42 10.6" stroke="#10b981" stroke-opacity="0.38" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M53.4 22 A23 23 0 0 1 53.4 42" stroke="#10b981" stroke-opacity="0.38" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M42 53.4 A23 23 0 0 1 22 53.4" stroke="#10b981" stroke-opacity="0.38" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M10.6 42 A23 23 0 0 1 10.6 22" stroke="#10b981" stroke-opacity="0.38" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Octagonal Cryptograph Shield Frame -->
+  <path d="M22.5 16 H41.5 L48 22.5 V41.5 L41.5 48 H22.5 L16 41.5 V22.5 Z" fill="#0d1112" stroke="url(#emGrad)" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- 3 Cipher Tumbler Bars (3-digit access code) -->
+  <rect x="21.5" y="27.5" width="4.8" height="12.5" rx="2.2" fill="#34d399"/>
+  <rect x="29.6" y="22" width="4.8" height="18" rx="2.2" fill="#10b981"/>
+  <rect x="37.7" y="25.2" width="4.8" height="14.8" rx="2.2" fill="#34d399"/>
+  <!-- Calibration Key Dot -->
+  <circle cx="32" cy="11" r="1.8" fill="#34d399"/>
+</svg>

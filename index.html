@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Decrypto Companion</title>
+  <meta name="description" content="Offline companion app for Decrypto board game">
+  <meta property="og:title" content="Decrypto Companion">
+  <meta property="og:description" content="Offline companion app for Decrypto board game">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta id="theme-color-meta" name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Decrypto">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/lucide.min.js"></script>
+</head>
+<body class="theme-modern">
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+  <div id="timer-alert-overlay" class="timer-alert-overlay" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Minimal 3-Control Top Bar: Logo (Exit Modal) · Language · Settings -->
+    <header class="app-header">
+      <button id="brand-logo-btn" class="brand-btn" type="button" aria-label="Menu">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M22 10.6 A23 23 0 0 1 42 10.6" stroke="currentColor" stroke-opacity="0.45" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M53.4 22 A23 23 0 0 1 53.4 42" stroke="currentColor" stroke-opacity="0.45" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M42 53.4 A23 23 0 0 1 22 53.4" stroke="currentColor" stroke-opacity="0.45" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M10.6 42 A23 23 0 0 1 10.6 22" stroke="currentColor" stroke-opacity="0.45" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M22.5 16 H41.5 L48 22.5 V41.5 L41.5 48 H22.5 L16 41.5 V22.5 Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+            <rect x="21.5" y="27.5" width="4.8" height="12.5" rx="2.2" fill="currentColor"/>
+            <rect x="29.6" y="22" width="4.8" height="18" rx="2.2" fill="currentColor"/>
+            <rect x="37.7" y="25.2" width="4.8" height="14.8" rx="2.2" fill="currentColor"/>
+            <circle cx="32" cy="11" r="2.1" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="title-main glitch-text" id="title-text">ДЕКОДЕР</span>
+      </button>
+
+      <div class="header-actions">
+        <button id="lang-btn" class="header-lang-btn" type="button" aria-label="Switch language">RU</button>
+        <button id="settings-btn" class="header-icon-btn" type="button" aria-label="Settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Single-Viewport Modular Screen Stage -->
+    <div class="screen-stage">
+      <!-- SCREEN 0: HOME / LAUNCHER -->
+      <section id="screen-home" class="app-screen active" aria-label="Home">
+        <div class="home-layout">
+          <div class="home-hero">
+            <div class="home-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M22 10.6 A23 23 0 0 1 42 10.6" stroke="currentColor" stroke-opacity="0.42" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M53.4 22 A23 23 0 0 1 53.4 42" stroke="currentColor" stroke-opacity="0.42" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M42 53.4 A23 23 0 0 1 22 53.4" stroke="currentColor" stroke-opacity="0.42" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M10.6 42 A23 23 0 0 1 10.6 22" stroke="currentColor" stroke-opacity="0.42" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M22.5 16 H41.5 L48 22.5 V41.5 L41.5 48 H22.5 L16 41.5 V22.5 Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+                <rect x="21.5" y="27.5" width="4.8" height="12.5" rx="2.2" fill="currentColor"/>
+                <rect x="29.6" y="22" width="4.8" height="18" rx="2.2" fill="currentColor"/>
+                <rect x="37.7" y="25.2" width="4.8" height="14.8" rx="2.2" fill="currentColor"/>
+                <circle cx="32" cy="11" r="2" fill="currentColor"/>
+              </svg>
+            </div>
+            <h1 class="home-title" id="home-title">ДЕКОДЕР</h1>
+            <p class="home-subtitle" id="home-subtitle">Компаньон для настольной игры</p>
+          </div>
+
+          <div class="home-body">
+            <!-- Saved Match Resume Card -->
+            <div id="home-active-card" class="session-card" style="display: none;">
+              <div class="session-card-top">
+                <div class="session-info">
+                  <div class="session-kicker" id="home-session-kicker">Активная партия</div>
+                  <div class="session-meta" id="home-session-meta">Раунд 1 · Белая 0:0 · Серая 0:0</div>
+                </div>
+                <button id="home-delete-btn" class="session-delete-btn" type="button" aria-label="Delete saved match">
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </div>
+              <button id="home-continue-btn" class="cta-primary" type="button">
+                <i data-lucide="play"></i>
+                <span id="home-continue-label">Продолжить игру</span>
+              </button>
+            </div>
+
+            <!-- Start / New Game CTA -->
+            <button id="home-new-game-btn" class="cta-primary" type="button">
+              <i data-lucide="plus"></i>
+              <span id="home-new-game-label">Начать игру</span>
+            </button>
+
+            <!-- Quiet Unboxed Deck Metadata -->
+            <div class="home-meta-row">
+              <span id="home-deck-status"></span>
+              <span id="offline-indicator" class="offline-inline" style="display: none;"></span>
+            </div>
+          </div>
+
+          <!-- In-App Offline Install Trigger (Hidden when already standalone) -->
+          <button id="home-install-btn" class="install-banner" type="button" style="display: none;">
+            <span class="install-banner-icon"><i data-lucide="download"></i></span>
+            <span class="install-banner-text">
+              <span class="install-banner-title" id="home-install-title">Установить на устройство</span>
+              <span class="install-banner-desc" id="home-install-desc">Добавить на экран для работы без интернета</span>
+            </span>
+            <i data-lucide="chevron-right" class="install-banner-arrow"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 1: MATCH SETUP -->
+      <section id="screen-setup" class="app-screen" aria-label="Match Setup">
+        <div class="screen-inner">
+          <div class="phase-header">
+            <h2 id="setup-title" class="phase-title">Настройка партии</h2>
+          </div>
+
+          <div class="setup-stack">
+            <!-- Play Format Selector -->
+            <div class="setup-block">
+              <div class="setup-label" id="setup-play-mode-label">Формат игры</div>
+              <div class="mode-grid">
+                <button id="setup-mode-paper" class="mode-card active" type="button" data-play-mode="paper">
+                  <div class="mode-card-top">
+                    <span class="mode-card-icon"><i data-lucide="file-text"></i></span>
+                    <span class="mode-check"><i data-lucide="check"></i></span>
+                  </div>
+                  <div class="mode-card-title" id="mode-paper-title">На бумаге</div>
+                  <div class="mode-card-desc" id="mode-paper-desc">Обе команды выписывают и думают параллельно</div>
+                </button>
+
+                <button id="setup-mode-digital" class="mode-card" type="button" data-play-mode="digital">
+                  <div class="mode-card-top">
+                    <span class="mode-card-icon"><i data-lucide="notebook-pen"></i></span>
+                    <span class="mode-check"><i data-lucide="check"></i></span>
+                  </div>
+                  <div class="mode-card-title" id="mode-digital-title">Виртуальный блокнот</div>
+                  <div class="mode-card-desc" id="mode-digital-desc">Пошагово со встроенным блокнотом подсказок</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dictionaries & Challenges Group -->
+            <div class="settings-group setup-group">
+              <button id="setup-deck-btn" class="settings-nav-row" type="button">
+                <span class="settings-row-icon"><i data-lucide="book-a"></i></span>
+                <span class="settings-row-copy">
+                  <span class="settings-row-title" id="setup-deck-title">Колода и словари</span>
+                  <span class="settings-row-sub" id="setup-deck-sub"></span>
+                </span>
+                <i data-lucide="chevron-right" class="settings-chevron"></i>
+              </button>
+
+              <div class="settings-toggle-row setup-challenge-row">
+                <button id="setup-challenge-open-btn" class="setup-challenge-tap" type="button">
+                  <span class="settings-row-icon"><i data-lucide="zap"></i></span>
+                  <span class="settings-row-copy">
+                    <span class="settings-row-title" id="setup-challenge-title">Режим испытаний</span>
+                    <span class="settings-row-sub" id="setup-challenge-sub"></span>
+                  </span>
+                </button>
+                <button id="setup-challenge-toggle" class="switch-btn" type="button" role="switch" aria-checked="false">
+                  <span class="switch-knob"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Round Timer Setup -->
+            <div class="setup-block">
+              <div class="setup-label-row">
+                <span class="setup-label" id="setup-timer-label">Таймер раунда</span>
+                <span class="setup-timer-summary" id="setup-timer-summary">60 с</span>
+              </div>
+              <div class="timer-chips-grid">
+                <button class="timer-chip" type="button" data-setup-timer="off" id="setup-timer-off">Выкл</button>
+                <button class="timer-chip" type="button" data-setup-timer="30">30</button>
+                <button class="timer-chip" type="button" data-setup-timer="45">45</button>
+                <button class="timer-chip active" type="button" data-setup-timer="60">60</button>
+                <button class="timer-chip" type="button" data-setup-timer="90">90</button>
+                <button class="timer-chip" type="button" data-setup-timer="120">120</button>
+                <button class="timer-chip" type="button" id="setup-timer-custom-btn">Своё</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Step Bar -->
+          <div class="step-footer">
+            <button id="setup-back-btn" class="step-back-btn" type="button" aria-label="Back">
+              <i data-lucide="arrow-left"></i>
+            </button>
+            <button id="setup-start-btn" class="cta-primary step-next-btn" type="button">
+              <span id="setup-start-label">Раздать слова</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: SEQUENTIAL TEAM WORD BRIEFING -->
+      <section id="screen-briefing" class="app-screen" aria-label="Word Briefing">
+        <div class="screen-inner briefing-inner">
+          <!-- Clear 2-Team Briefing Progress Track -->
+          <div class="briefing-topbar">
+            <div class="phase-kicker" id="briefing-kicker">Раздача слов · Шаг 1 из 4</div>
+            <div class="briefing-team-track" id="briefing-team-track" aria-hidden="true">
+              <div class="briefing-track-seg white active" id="briefing-track-white">
+                <span class="team-swatch white"></span>
+                <span id="briefing-track-white-label">Белая</span>
+              </div>
+              <div class="briefing-track-seg grey" id="briefing-track-grey">
+                <span class="team-swatch grey"></span>
+                <span id="briefing-track-grey-label">Серая</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 1: TEAM HANDOFF GATE (Unmistakable White vs Grey Card before opening words) -->
+          <div id="briefing-handoff-view" class="briefing-subview active">
+            <div class="handoff-stage">
+              <div id="briefing-handoff-card" class="handoff-card white">
+                <span class="handoff-kicker" id="briefing-handoff-kicker">Передайте телефон</span>
+                <div class="handoff-emblem" aria-hidden="true">
+                  <i data-lucide="shield-check"></i>
+                </div>
+                <h2 class="handoff-team-name" id="briefing-handoff-team">Белая команда</h2>
+                <div class="handoff-warning">
+                  <i data-lucide="eye-off" class="handoff-warning-icon"></i>
+                  <span id="briefing-handoff-warn">Серая команда — не смотрите на экран</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-footer">
+              <button id="briefing-handoff-back-btn" class="step-back-btn" type="button" aria-label="Back">
+                <i data-lucide="arrow-left"></i>
+              </button>
+              <button id="briefing-open-words-btn" class="cta-primary step-next-btn" type="button">
+                <span id="briefing-open-words-label">Открыть слова Белой</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STAGE 2: TEAM-BRANDED SECRET WORDS REVEAL -->
+          <div id="briefing-reveal-view" class="briefing-subview">
+            <div id="briefing-team-banner" class="briefing-team-banner white">
+              <span class="team-swatch white" id="briefing-team-swatch" aria-hidden="true"></span>
+              <div class="briefing-banner-copy">
+                <h2 id="briefing-title" class="briefing-banner-title">Слова Белой команды</h2>
+                <p class="briefing-banner-sub" id="briefing-hint">4 секретных слова · запишите на листе команды</p>
+              </div>
+            </div>
+
+            <div id="briefing-keywords-grid" class="keywords-grid team-white">
+              <!-- 4 Keyword Slots Rendered Dynamically (Masked unless Held) -->
+            </div>
+
+            <!-- Hold-to-Reveal & Hold-to-Edit Controls -->
+            <div class="thumb-action-bar" id="briefing-locked-controls">
+              <button id="hold-briefing-words-btn" class="hold-btn primary" type="button">
+                <span class="hold-btn-fill"></span>
+                <span class="hold-btn-content">
+                  <i data-lucide="eye"></i>
+                  <span id="hold-briefing-words-label">Удерживайте — слова Белой</span>
+                </span>
+              </button>
+              <button id="hold-briefing-edit-btn" class="hold-btn secondary" type="button">
+                <span class="hold-btn-fill"></span>
+                <span class="hold-btn-content">
+                  <i data-lucide="sliders-horizontal"></i>
+                  <span id="hold-briefing-edit-label">Удерживайте для замены</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="thumb-action-bar dual" id="briefing-edit-controls" style="display: none;">
+              <button id="manual-select-btn" class="btn-outline" type="button">
+                <i data-lucide="pencil"></i>
+                <span id="manual-select-label">Ввести вручную</span>
+              </button>
+              <button id="lock-briefing-words-btn" class="btn-accent" type="button">
+                <i data-lucide="eye-off"></i>
+                <span id="lock-briefing-words-label">Скрыть слова</span>
+              </button>
+            </div>
+
+            <!-- Bottom Step Bar -->
+            <div class="step-footer">
+              <button id="briefing-back-btn" class="step-back-btn" type="button" aria-label="Back">
+                <i data-lucide="arrow-left"></i>
+              </button>
+              <button id="briefing-next-btn" class="cta-primary step-next-btn" type="button">
+                <span id="briefing-next-label">Передать Серой команде</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: GUIDED ROUND PLAY (NO BOTTOM NAV BAR) -->
+      <section id="screen-play" class="app-screen" aria-label="Guided Play">
+        <div class="play-stage">
+
+          <!-- PHASE A: CODE REVEAL (Paper White Code, Paper Grey Code, Digital Code) -->
+          <div id="phase-code" class="play-phase active" data-phase="code">
+            <div class="phase-topbar">
+              <div class="phase-topbar-left">
+                <div class="phase-kicker" id="code-step-kicker">Раунд 1 · Шаг 1 из 3</div>
+                <div class="phase-title-row">
+                  <span class="team-swatch white" id="code-team-swatch" aria-hidden="true"></span>
+                  <h2 class="phase-title" id="code-team-heading">Белая команда</h2>
+                </div>
+              </div>
+              <div class="phase-topbar-right">
+                <button id="code-timer-btn" class="top-utility-btn timer-chip-btn" type="button" style="display: none;" aria-label="Round timer">
+                  <i data-lucide="timer"></i>
+                  <span class="timer-value emerald" id="code-timer-display">60</span>
+                </button>
+                <button id="code-peek-words-btn" class="top-utility-btn accent-tint" type="button">
+                  <i data-lucide="key-round"></i>
+                  <span id="code-peek-words-label">Слова</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact Challenge Bar (Only visible when active challenge exists) -->
+            <button id="challenge-banner-btn" class="challenge-strip" type="button" style="display: none;">
+              <i data-lucide="zap" class="challenge-strip-icon"></i>
+              <span class="challenge-strip-text">
+                <span class="challenge-strip-title" id="challenge-strip-title"></span>
+                <span class="challenge-strip-hint" id="challenge-strip-hint"></span>
+              </span>
+              <i data-lucide="chevron-right" class="challenge-strip-arrow"></i>
+            </button>
+
+            <!-- Focal Code Card (Hold-to-Reveal) -->
+            <div class="card-stage">
+              <div id="code-card" class="code-card white" role="button" tabindex="0" aria-label="Hold to reveal code">
+                <div class="card-scanner" aria-hidden="true"></div>
+                <div class="card-top-bar">
+                  <span class="card-kicker" id="card-header-text">СЕКРЕТНЫЙ КОД</span>
+                  <span class="card-id-text"><span id="card-id-prefix">ИД</span> <span id="card-id">------</span></span>
+                </div>
+
+                <div class="card-center">
+                  <div id="card-content-hidden" class="card-hidden-view">
+                    <div class="hold-ring-wrap">
+                      <svg class="hold-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="hold-ring-bg" cx="50" cy="50" r="44"></circle>
+                        <circle class="hold-ring-progress" id="card-hold-ring" cx="50" cy="50" r="44"></circle>
+                      </svg>
+                      <div class="hold-ring-icon">
+                        <i data-lucide="fingerprint"></i>
+                      </div>
+                    </div>
+                    <span class="reveal-text" id="reveal-text">Удерживайте, чтобы увидеть</span>
+                  </div>
+
+                  <div id="card-content-reveal" class="card-reveal-view" style="display: none;">
+                    <div class="digits" id="code-digits"></div>
+                    <div class="code-label" id="code-label">Код доступа</div>
+                  </div>
+                </div>
+
+                <div class="card-bottom-bar">
+                  <span class="card-team-tag" id="card-team-label">Белая команда</span>
+                  <span class="card-round-tag" id="card-round-label">R1</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hold-to-Reveal Code Button -->
+            <div class="thumb-action-bar">
+              <button id="hold-code-btn" class="hold-btn primary" type="button">
+                <span class="hold-btn-fill"></span>
+                <span class="hold-btn-content">
+                  <i data-lucide="eye"></i>
+                  <span id="hold-code-label">Удерживайте для кода</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Guided Step Footer -->
+            <div class="step-footer">
+              <button id="code-back-btn" class="step-back-btn" type="button" aria-label="Back">
+                <i data-lucide="arrow-left"></i>
+              </button>
+              <button id="code-next-btn" class="cta-primary step-next-btn" type="button">
+                <span id="code-next-label">Далее: код Серой</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- PHASE B: PAPER MODE PARALLEL HUB (Both Teams Think & Write Simultaneously) -->
+          <div id="phase-parallel" class="play-phase" data-phase="parallel">
+            <div class="phase-topbar">
+              <div class="phase-topbar-left">
+                <div class="phase-kicker" id="parallel-kicker">Раунд 1 · Шаг 3 из 4</div>
+                <h2 class="phase-title" id="parallel-title">Параллельный ход</h2>
+              </div>
+              <div class="phase-topbar-right">
+                <button id="parallel-archive-btn" class="top-icon-btn" type="button" aria-label="Code archive">
+                  <i data-lucide="history"></i>
+                </button>
+                <button id="parallel-summary-btn" class="top-icon-btn" type="button" aria-label="Game summary">
+                  <i data-lucide="bar-chart-2"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Parallel Challenge Bar(s) -->
+            <div id="parallel-challenges-wrap" class="parallel-challenges-wrap" style="display: none;"></div>
+
+            <!-- Focal Circular Chronometer Stage -->
+            <div id="parallel-timer-card" class="parallel-chrono-stage">
+              <div id="parallel-timer-active-view" class="chrono-active-view">
+                <button id="parallel-timer-ring-btn" class="chrono-dial-btn" type="button" aria-label="Start or pause timer">
+                  <svg class="chrono-svg" viewBox="0 0 220 220" aria-hidden="true">
+                    <circle class="chrono-track" cx="110" cy="110" r="94"></circle>
+                    <circle class="chrono-ticks" cx="110" cy="110" r="82"></circle>
+                    <circle class="chrono-progress emerald" id="chrono-progress-ring" cx="110" cy="110" r="94"></circle>
+                  </svg>
+                  <div class="chrono-center">
+                    <span class="chrono-digits emerald" id="parallel-timer-display">01:00</span>
+                    <span class="chrono-status" id="parallel-timer-status">Нажмите старт для отсчёта</span>
+                  </div>
+                </button>
+
+                <div class="chrono-controls">
+                  <button id="parallel-timer-reset-btn" class="chrono-ctrl-btn" type="button" aria-label="Reset timer">
+                    <i data-lucide="rotate-ccw"></i>
+                  </button>
+                  <button id="parallel-timer-toggle-btn" class="chrono-ctrl-btn primary" type="button" aria-label="Start or pause timer">
+                    <i data-lucide="play"></i>
+                  </button>
+                  <button id="parallel-timer-plus-btn" class="chrono-ctrl-btn text-ctrl" type="button" aria-label="Add 30 seconds">
+                    <span id="parallel-timer-plus-label">+30 с</span>
+                  </button>
+                  <button id="parallel-timer-gear-btn" class="chrono-ctrl-btn" type="button" aria-label="Timer settings">
+                    <i data-lucide="sliders-horizontal"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="parallel-timer-off-view" class="chrono-off-view" style="display: none;">
+                <div class="chrono-off-emblem" aria-hidden="true">
+                  <i data-lucide="users"></i>
+                </div>
+                <h3 class="chrono-off-title" id="parallel-off-title">Обсуждение и подсказки</h3>
+                <p class="chrono-off-hint" id="parallel-off-hint">Обе команды записывают подсказки на листах и расшифровывают код</p>
+                <button id="parallel-enable-timer-btn" class="btn-outline compact-btn" type="button">
+                  <i data-lucide="timer"></i>
+                  <span id="parallel-enable-timer-label">Таймер раунда</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dual Team Quick Hold-to-Peek Buttons -->
+            <div class="parallel-peek-grid">
+              <button id="peek-white-secret-btn" class="peek-team-btn white" type="button">
+                <span class="team-swatch white" aria-hidden="true"></span>
+                <span class="peek-team-copy">
+                  <span class="peek-team-title" id="peek-white-label">Белая: код и слова</span>
+                </span>
+                <i data-lucide="eye" class="peek-team-icon"></i>
+              </button>
+              <button id="peek-grey-secret-btn" class="peek-team-btn grey" type="button">
+                <span class="team-swatch grey" aria-hidden="true"></span>
+                <span class="peek-team-copy">
+                  <span class="peek-team-title" id="peek-grey-label">Серая: код и слова</span>
+                </span>
+                <i data-lucide="eye" class="peek-team-icon"></i>
+              </button>
+            </div>
+
+            <!-- Guided Step Footer -->
+            <div class="step-footer">
+              <button id="parallel-back-btn" class="step-back-btn" type="button" aria-label="Back to codes">
+                <i data-lucide="arrow-left"></i>
+              </button>
+              <button id="parallel-to-score-btn" class="cta-primary step-next-btn" type="button">
+                <span id="parallel-to-score-label">Итоги раунда</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- PHASE C: DIGITAL NOTEBOOK (Digital Clues Phase) -->
+          <div id="phase-notebook" class="play-phase" data-phase="notebook">
+            <div class="phase-topbar">
+              <div class="phase-topbar-left">
+                <div class="phase-kicker" id="nb-step-kicker">Раунд 1 · Шаг 2 из 5</div>
+                <h2 class="phase-title" id="nb-phase-title">Блокнот</h2>
+              </div>
+              <div class="phase-topbar-right">
+                <button id="nb-timer-btn" class="top-utility-btn timer-chip-btn" type="button" style="display: none;" aria-label="Round timer">
+                  <i data-lucide="timer"></i>
+                  <span class="timer-value emerald" id="nb-timer-display">60</span>
+                </button>
+                <button id="nb-peek-words-btn" class="top-utility-btn accent-tint" type="button">
+                  <i data-lucide="key-round"></i>
+                  <span id="nb-peek-words-label">Слова</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="team-segmented" id="nb-team-switcher">
+              <div class="team-slider"></div>
+              <button id="nb-team-white-btn" class="seg-btn" type="button" data-nb-team="white">Белая команда</button>
+              <button id="nb-team-grey-btn" class="seg-btn active" type="button" data-nb-team="grey">Серая команда</button>
+            </div>
+
+            <div class="slot-tabs" id="nb-slot-tabs">
+              <button class="slot-tab active" type="button" data-slot="1">
+                <span class="slot-tab-num">#1</span>
+                <span class="slot-tab-count" id="nb-count-1">0</span>
+              </button>
+              <button class="slot-tab" type="button" data-slot="2">
+                <span class="slot-tab-num">#2</span>
+                <span class="slot-tab-count" id="nb-count-2">0</span>
+              </button>
+              <button class="slot-tab" type="button" data-slot="3">
+                <span class="slot-tab-num">#3</span>
+                <span class="slot-tab-count" id="nb-count-3">0</span>
+              </button>
+              <button class="slot-tab" type="button" data-slot="4">
+                <span class="slot-tab-num">#4</span>
+                <span class="slot-tab-count" id="nb-count-4">0</span>
+              </button>
+            </div>
+
+            <div class="notebook-slot-header">
+              <span class="notebook-slot-index" id="nb-active-index">#1</span>
+              <span class="notebook-slot-word" id="nb-active-word">Слово #1</span>
+            </div>
+
+            <div id="notebook-clues-list" class="notebook-clues-scroll">
+              <!-- Clues for active team & slot -->
+            </div>
+
+            <form id="notebook-form" class="notebook-input-bar" autocomplete="off">
+              <input type="text" id="notebook-input" class="notebook-text-input" placeholder="Добавить подсказку к слову...">
+              <button type="submit" id="notebook-add-btn" class="notebook-submit-btn" aria-label="Add clue">
+                <i data-lucide="plus"></i>
+              </button>
+            </form>
+
+            <!-- Guided Step Footer -->
+            <div class="step-footer">
+              <button id="nb-back-btn" class="step-back-btn" type="button" aria-label="Back to code">
+                <i data-lucide="arrow-left"></i>
+              </button>
+              <button id="nb-next-btn" class="cta-primary step-next-btn" type="button">
+                <span id="nb-next-label">Ход Серой команды</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- PHASE D: ROUND SCORE (Paper Step 4/4 & Digital Step 5/5) -->
+          <div id="phase-score" class="play-phase" data-phase="score">
+            <div class="phase-topbar">
+              <div class="phase-topbar-left">
+                <div class="phase-kicker" id="score-step-kicker">Раунд 1 · Шаг 4 из 4</div>
+                <h2 class="phase-title" id="score-phase-title">Итоги раунда</h2>
+              </div>
+              <div class="phase-topbar-right">
+                <button id="score-archive-btn" class="top-icon-btn" type="button" aria-label="Code archive">
+                  <i data-lucide="history"></i>
+                </button>
+                <button id="open-summary-btn" class="top-icon-btn" type="button" aria-label="Game summary">
+                  <i data-lucide="bar-chart-2"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="score-cards-stack">
+              <!-- White Team Score -->
+              <div class="score-team-card white-team" id="score-card-white">
+                <div class="score-team-header">
+                  <div class="score-team-id">
+                    <span class="team-swatch white" aria-hidden="true"></span>
+                    <span class="score-team-title" id="score-white-team">Белая команда</span>
+                  </div>
+                  <div class="score-token-summary">
+                    <span class="score-pips" id="white-intercept-pips"></span>
+                    <span class="score-pips-sep" aria-hidden="true"></span>
+                    <span class="score-pips" id="white-miss-pips"></span>
+                  </div>
+                </div>
+                <div class="score-rows">
+                  <div class="score-row">
+                    <div class="score-row-label">
+                      <span class="score-dot intercept" aria-hidden="true"></span>
+                      <span class="score-label intercept-label">Перехваты</span>
+                    </div>
+                    <div class="score-stepper">
+                      <button class="score-adjust-btn" type="button" data-score-team="white" data-score-type="intercept" data-delta="-1" aria-label="Decrease white intercepts">
+                        <i data-lucide="minus"></i>
+                      </button>
+                      <span class="score-value" id="white-intercept">0</span>
+                      <button class="score-adjust-btn plus-btn" type="button" data-score-team="white" data-score-type="intercept" data-delta="1" aria-label="Increase white intercepts">
+                        <i data-lucide="plus"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="score-row">
+                    <div class="score-row-label">
+                      <span class="score-dot miss" aria-hidden="true"></span>
+                      <span class="score-label miss-label">Помехи</span>
+                    </div>
+                    <div class="score-stepper">
+                      <button class="score-adjust-btn" type="button" data-score-team="white" data-score-type="miss" data-delta="-1" aria-label="Decrease white miscommunications">
+                        <i data-lucide="minus"></i>
+                      </button>
+                      <span class="score-value" id="white-miss">0</span>
+                      <button class="score-adjust-btn plus-btn miss" type="button" data-score-team="white" data-score-type="miss" data-delta="1" aria-label="Increase white miscommunications">
+                        <i data-lucide="plus"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Grey / Black Team Score -->
+              <div class="score-team-card grey-team" id="score-card-grey">
+                <div class="score-team-header">
+                  <div class="score-team-id">
+                    <span class="team-swatch grey" aria-hidden="true"></span>
+                    <span class="score-team-title" id="score-grey-team">Серая команда</span>
+                  </div>
+                  <div class="score-token-summary">
+                    <span class="score-pips" id="grey-intercept-pips"></span>
+                    <span class="score-pips-sep" aria-hidden="true"></span>
+                    <span class="score-pips" id="grey-miss-pips"></span>
+                  </div>
+                </div>
+                <div class="score-rows">
+                  <div class="score-row">
+                    <div class="score-row-label">
+                      <span class="score-dot intercept" aria-hidden="true"></span>
+                      <span class="score-label intercept-label">Перехваты</span>
+                    </div>
+                    <div class="score-stepper">
+                      <button class="score-adjust-btn" type="button" data-score-team="grey" data-score-type="intercept" data-delta="-1" aria-label="Decrease grey intercepts">
+                        <i data-lucide="minus"></i>
+                      </button>
+                      <span class="score-value" id="grey-intercept">0</span>
+                      <button class="score-adjust-btn plus-btn" type="button" data-score-team="grey" data-score-type="intercept" data-delta="1" aria-label="Increase grey intercepts">
+                        <i data-lucide="plus"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="score-row">
+                    <div class="score-row-label">
+                      <span class="score-dot miss" aria-hidden="true"></span>
+                      <span class="score-label miss-label">Помехи</span>
+                    </div>
+                    <div class="score-stepper">
+                      <button class="score-adjust-btn" type="button" data-score-team="grey" data-score-type="miss" data-delta="-1" aria-label="Decrease grey miscommunications">
+                        <i data-lucide="minus"></i>
+                      </button>
+                      <span class="score-value" id="grey-miss">0</span>
+                      <button class="score-adjust-btn plus-btn miss" type="button" data-score-team="grey" data-score-type="miss" data-delta="1" aria-label="Increase grey miscommunications">
+                        <i data-lucide="plus"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Match Over Live Banner (appears when win/loss threshold is met) -->
+            <div id="score-match-banner" class="match-decided-banner" style="display: none;">
+              <i data-lucide="trophy" class="match-decided-icon"></i>
+              <span id="score-match-banner-text">Партия решена</span>
+            </div>
+
+            <!-- Guided Step Footer -->
+            <div class="step-footer">
+              <button id="score-back-btn" class="step-back-btn" type="button" aria-label="Back">
+                <i data-lucide="arrow-left"></i>
+              </button>
+              <button id="score-next-round-btn" class="cta-primary step-next-btn" type="button">
+                <span id="score-next-round-label">Начать раунд 2</span>
+                <span id="score-next-round-icon" class="btn-icon-slot" data-icon="arrow-right"><i data-lucide="arrow-right"></i></span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SCREEN 4: DEDICATED VICTORY / MATCH RESULTS STAGE -->
+      <section id="screen-victory" class="app-screen" aria-label="Match Victory">
+        <canvas id="victory-canvas" class="victory-canvas" aria-hidden="true"></canvas>
+        <div class="screen-inner victory-inner">
+          <!-- Animated Victory Hero -->
+          <div class="victory-hero" id="victory-hero">
+            <div class="victory-emblem" id="victory-emblem" aria-hidden="true">
+              <div class="victory-pulse-ring"></div>
+              <svg class="victory-halo-svg" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="54" stroke="currentColor" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="16 10" stroke-linecap="round"/>
+                <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5" stroke-dasharray="28 14" stroke-linecap="round"/>
+              </svg>
+              <div class="victory-emblem-core">
+                <i data-lucide="trophy"></i>
+              </div>
+            </div>
+            <div class="victory-kicker" id="victory-kicker">ПАРТИЯ ЗАВЕРШЕНА</div>
+            <h2 class="victory-headline" id="victory-headline">Победа: Белая команда!</h2>
+            <p class="victory-reason" id="victory-reason">Собрано 2 жетона перехвата</p>
+          </div>
+
+          <!-- Segmented View Toggle (Results | Words) -->
+          <div class="victory-tabs" id="victory-tabs">
+            <div class="victory-tab-slider"></div>
+            <button id="victory-tab-overview" class="victory-tab-btn active" type="button" data-victory-tab="overview">Итоги</button>
+            <button id="victory-tab-words" class="victory-tab-btn" type="button" data-victory-tab="words">Слова</button>
+          </div>
+
+          <!-- Scrollable Content Window Inside Single-Viewport Stage -->
+          <div class="victory-content-stage">
+            <div id="victory-panel-overview" class="victory-panel active"></div>
+            <div id="victory-panel-words" class="victory-panel"></div>
+          </div>
+
+          <!-- Victory Step Footer -->
+          <div class="step-footer victory-footer">
+            <button id="victory-back-btn" class="step-back-btn" type="button" aria-label="Back to score">
+              <i data-lucide="arrow-left"></i>
+            </button>
+            <button id="victory-home-btn" class="btn-outline victory-home-btn" type="button">
+              <i data-lucide="home"></i>
+              <span id="victory-home-label">Главная</span>
+            </button>
+            <button id="victory-new-game-btn" class="cta-primary step-next-btn" type="button">
+              <i data-lucide="rotate-ccw"></i>
+              <span id="victory-new-game-label">Новая игра</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= MODALS & SHEETS ================= -->
+
+  <!-- Exit / Match Menu Modal (Opened from Header Logo) -->
+  <div id="exit-modal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="exit-modal-title">Меню партии</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="exit-modal-text" class="modal-desc">Прогресс сохранён автоматически.</p>
+        <div class="modal-action-stack">
+          <button id="exit-to-home-btn" class="btn-accent full-width" type="button">
+            <i data-lucide="home"></i>
+            <span id="exit-to-home-label">На главный экран</span>
+          </button>
+          <button id="exit-new-game-btn" class="btn-outline full-width" type="button">
+            <i data-lucide="rotate-ccw"></i>
+            <span id="exit-new-game-label">Новая игра</span>
+          </button>
+          <button id="exit-delete-game-btn" class="btn-danger-outline full-width" type="button">
+            <i data-lucide="trash-2"></i>
+            <span id="exit-delete-game-label">Удалить партию</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Saved Match Confirmation Modal -->
+  <div id="delete-game-modal" class="modal-overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-body">
+        <h3 id="delete-game-title" class="confirm-title">Удалить начатую игру?</h3>
+        <p id="delete-game-text" class="modal-desc"></p>
+        <div class="confirm-actions">
+          <button id="delete-cancel-btn" class="btn-outline" type="button">Отмена</button>
+          <button id="delete-confirm-btn" class="btn-danger" type="button">Удалить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Game Confirmation Modal -->
+  <div id="reset-modal" class="modal-overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-body">
+        <h3 id="reset-title" class="confirm-title">Начать новую игру?</h3>
+        <p id="reset-text" class="modal-desc"></p>
+        <div class="confirm-actions">
+          <button id="reset-cancel-btn" class="btn-outline" type="button">Отмена</button>
+          <button id="reset-confirm-btn" class="btn-accent" type="button">Начать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (All secondary tools & rules live here) -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="settings-title">Настройки</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body settings-scroll">
+        <!-- Quick Switches -->
+        <div class="settings-group">
+          <div class="settings-toggle-row" id="wakelock-row">
+            <div class="settings-row-icon"><i data-lucide="sun"></i></div>
+            <div class="settings-row-copy">
+              <span class="settings-row-title" id="settings-wakelock-label">Не выключать экран</span>
+              <span class="settings-row-sub" id="settings-wakelock-desc">Экран остаётся активным во время игры</span>
+            </div>
+            <button id="wakelock-toggle-btn" class="switch-btn active" type="button" role="switch" aria-checked="true">
+              <span class="switch-knob"></span>
+            </button>
+          </div>
+
+          <div class="settings-toggle-row" id="sound-row">
+            <div class="settings-row-icon"><i data-lucide="volume-2"></i></div>
+            <div class="settings-row-copy">
+              <span class="settings-row-title" id="settings-sound-label">Звук и вибрация</span>
+              <span class="settings-row-sub" id="settings-sound-desc">Эффекты интерфейса и отклик</span>
+            </div>
+            <button id="sound-toggle-btn" class="switch-btn active" type="button" role="switch" aria-checked="true">
+              <span class="switch-knob"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Rows -->
+        <div class="settings-group">
+          <button id="settings-keywords-btn" class="settings-nav-row" type="button">
+            <span class="settings-row-icon"><i data-lucide="book-a"></i></span>
+            <span class="settings-row-copy">
+              <span class="settings-row-title" id="settings-keywords-label">Словари и колода</span>
+              <span class="settings-row-sub" id="settings-deck-sub"></span>
+            </span>
+            <i data-lucide="chevron-right" class="settings-chevron"></i>
+          </button>
+
+          <button id="settings-challenge-btn" class="settings-nav-row" type="button">
+            <span class="settings-row-icon"><i data-lucide="zap"></i></span>
+            <span class="settings-row-copy">
+              <span class="settings-row-title" id="settings-challenge-label">Режим испытаний</span>
+              <span class="settings-row-sub" id="settings-challenge-sub"></span>
+            </span>
+            <i data-lucide="chevron-right" class="settings-chevron"></i>
+          </button>
+
+          <button id="settings-theme-btn" class="settings-nav-row" type="button">
+            <span class="settings-row-icon"><i data-lucide="palette"></i></span>
+            <span class="settings-row-copy">
+              <span class="settings-row-title" id="settings-theme-label">Внешний вид</span>
+              <span class="settings-row-sub" id="settings-theme-sub"></span>
+            </span>
+            <i data-lucide="chevron-right" class="settings-chevron"></i>
+          </button>
+
+          <button id="settings-rules-btn" class="settings-nav-row" type="button">
+            <span class="settings-row-icon"><i data-lucide="book-open"></i></span>
+            <span class="settings-row-copy">
+              <span class="settings-row-title" id="settings-rules-label">Правила игры</span>
+            </span>
+            <i data-lucide="chevron-right" class="settings-chevron"></i>
+          </button>
+        </div>
+
+        <!-- App Install & Safe Reinstall -->
+        <div class="settings-group">
+          <button id="settings-install-btn" class="settings-nav-row" type="button">
+            <span class="settings-row-icon"><i data-lucide="download"></i></span>
+            <span class="settings-row-copy">
+              <span class="settings-row-title" id="settings-install-label">Установить на устройство</span>
+              <span class="settings-row-sub" id="settings-install-desc">Работа без интернета</span>
+            </span>
+            <i data-lucide="chevron-right" class="settings-chevron" id="settings-install-chevron"></i>
+          </button>
+
+          <button id="reinstall-app-btn" class="settings-nav-row subtle" type="button">
+            <span class="settings-row-icon"><i data-lucide="refresh-cw"></i></span>
+            <span class="settings-row-copy">
+              <span class="settings-row-title" id="settings-refresh-label">Переустановить приложение</span>
+              <span class="settings-row-sub" id="settings-refresh-desc">Обновит файлы без потери сохранений</span>
+            </span>
+            <i data-lucide="chevron-right" class="settings-chevron"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hold-to-Peek Team Secret Sheet (Words + optional Round Code) -->
+  <div id="peek-secret-modal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div class="modal-title-stack">
+          <h2 id="peek-modal-title">Секрет команды</h2>
+          <span class="modal-subtitle" id="peek-modal-sub">Белая команда · Раунд 1</span>
+        </div>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body peek-modal-body">
+        <div id="peek-team-banner" class="briefing-team-banner compact white">
+          <span class="team-swatch white" id="peek-team-swatch" aria-hidden="true"></span>
+          <span class="briefing-banner-title" id="peek-team-banner-name">Белая команда</span>
+        </div>
+        <div id="peek-code-section" class="peek-code-box" style="display: none;">
+          <span class="peek-section-label" id="peek-code-label">Код этого раунда</span>
+          <span class="peek-code-digits masked" id="peek-code-value">• · • · •</span>
+        </div>
+        <div class="peek-words-section">
+          <span class="peek-section-label" id="peek-words-label">Загаданные слова</span>
+          <div id="peek-words-list" class="peek-words-list team-white"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="hold-peek-modal-btn" class="hold-btn primary" type="button">
+          <span class="hold-btn-fill"></span>
+          <span class="hold-btn-content">
+            <i data-lucide="eye"></i>
+            <span id="hold-peek-modal-label">Удерживайте, чтобы подсмотреть</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hold-to-View Code Archive Sheet -->
+  <div id="archive-modal" class="modal-overlay">
+    <div class="modal-sheet tall">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="archive-modal-title">Архив кодов</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body archive-modal-body">
+        <div class="team-segmented" id="archive-team-switcher">
+          <div class="team-slider"></div>
+          <button id="archive-team-white-btn" class="seg-btn active" type="button" data-archive-team="white">Белая команда</button>
+          <button id="archive-team-grey-btn" class="seg-btn" type="button" data-archive-team="grey">Серая команда</button>
+        </div>
+        <div id="history-list" class="archive-scroll"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="hold-archive-btn" class="hold-btn primary" type="button">
+          <span class="hold-btn-fill"></span>
+          <span class="hold-btn-content">
+            <i data-lucide="eye"></i>
+            <span id="hold-archive-label">Удерживайте для архива</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timer Settings Sheet -->
+  <div id="timer-modal" class="modal-overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="timer-modal-title">Таймер раунда</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body timer-sheet-body">
+        <div class="settings-toggle-row standalone">
+          <div class="settings-row-copy">
+            <span class="settings-row-title" id="timer-enabled-label">Таймер раунда</span>
+          </div>
+          <button id="timer-enabled-toggle" class="switch-btn active" type="button" role="switch" aria-checked="true">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label" id="timer-presets-label">Время раунда</div>
+          <div class="preset-grid">
+            <button class="preset-btn" type="button" data-duration="30">30</button>
+            <button class="preset-btn" type="button" data-duration="45">45</button>
+            <button class="preset-btn active" type="button" data-duration="60">60</button>
+            <button class="preset-btn" type="button" data-duration="90">90</button>
+            <button class="preset-btn" type="button" data-duration="120">120</button>
+            <button class="preset-btn" type="button" data-duration="180">180</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label" id="timer-custom-label">Своё время (сек)</div>
+          <div class="custom-input-group">
+            <input type="number" id="custom-duration-input" min="5" max="600" step="5" placeholder="60" class="text-input">
+            <button id="set-custom-duration-btn" class="btn-accent compact-btn" type="button">Применить</button>
+          </div>
+        </div>
+
+        <div class="settings-toggle-row standalone">
+          <div class="settings-row-copy">
+            <span class="settings-row-title" id="timer-sound-label">Сигнал окончания</span>
+          </div>
+          <button id="timer-sound-toggle" class="switch-btn active" type="button" role="switch" aria-checked="true">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenge Detail Sheet -->
+  <div id="challenge-detail-modal" class="modal-overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="challenge-detail-kicker">Испытание раунда</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <h3 id="challenge-detail-title" class="challenge-detail-title"></h3>
+        <p id="challenge-detail-desc" class="modal-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="rules-title">Правила игры</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="rules-content" class="rules-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dictionaries & Word Deck Modal -->
+  <div id="keyword-gen-modal" class="modal-overlay">
+    <div class="modal-sheet tall">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="keyword-gen-title">Словари и колода</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="keyword-gen-text" class="modal-desc"></p>
+
+        <div class="deck-meter-card">
+          <div class="deck-meter-row">
+            <span id="deck-meter-label" class="settings-label">Осталось в колоде</span>
+            <span id="deck-meter-numbers" class="deck-meter-numbers"></span>
+          </div>
+          <div class="deck-meter-track">
+            <div id="deck-meter-fill" class="deck-meter-fill"></div>
+          </div>
+          <button id="reset-deck-btn" class="text-action-btn" type="button">
+            <i data-lucide="rotate-ccw"></i>
+            <span id="reset-deck-label">Сбросить выпавшие слова</span>
+          </button>
+        </div>
+
+        <div class="dictionaries-section">
+          <h3 id="dictionaries-title" class="section-subhead">Активные словари</h3>
+          <div id="select-all-container"></div>
+          <div id="dictionaries-list" class="option-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="keyword-gen-confirm-btn" class="btn-accent full-width" type="button">Новые слова</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Word Editor Modal -->
+  <div id="word-selector-modal" class="modal-overlay">
+    <div class="modal-sheet tall">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="word-selector-title">Слова команды</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="word-selector-list" class="word-editor-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="word-selector-save-btn" class="btn-accent full-width" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Selector Modal -->
+  <div id="theme-modal" class="modal-overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="theme-title">Внешний вид</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="theme-list" class="option-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenge Settings Modal -->
+  <div id="challenge-modal" class="modal-overlay">
+    <div class="modal-sheet tall">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="challenge-title">Режим испытаний</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-toggle-row standalone" id="challenge-master-row">
+          <div class="settings-row-copy">
+            <span class="settings-row-title" id="challenge-toggle-label">Включить режим</span>
+          </div>
+          <button id="challenge-master-toggle" class="switch-btn" type="button" role="switch" aria-checked="false">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div id="challenge-settings-list" class="option-list spaced"></div>
+
+        <div class="pool-header-row">
+          <h3 id="challenges-pool-title" class="section-subhead">Пул испытаний</h3>
+          <button id="challenge-select-all-btn" class="text-action-btn" type="button">Выбрать все</button>
+        </div>
+        <div id="challenge-pool-list" class="option-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal (iOS Safari / Browser Fallback) -->
+  <div id="install-modal" class="modal-overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="install-guide-title">Установка на устройство</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="install-guide-body" class="install-steps"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="install-guide-close-btn" class="btn-accent full-width" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safe Reinstall Confirmation Modal -->
+  <div id="reinstall-modal" class="modal-overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-body">
+        <h3 id="reinstall-modal-title" class="confirm-title">Переустановить приложение?</h3>
+        <p id="reinstall-modal-text" class="modal-desc"></p>
+        <div class="confirm-actions">
+          <button id="reinstall-cancel-btn" class="btn-outline" type="button">Отмена</button>
+          <button id="reinstall-confirm-btn" class="btn-accent" type="button">Переустановить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Summary Modal -->
+  <div id="summary-modal" class="modal-overlay">
+    <div class="modal-sheet tall">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="summary-title">Итоги игры</h2>
+        <button class="modal-close-btn icon-btn" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="summary-content"></div>
+      <div class="modal-footer">
+        <button id="summary-reset-btn" class="btn-accent full-width" type="button">Новая игра</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch(err => console.warn('SW registration skipped:', err));
+      });
+    }
+  </script>
+</body>
+</html>
