@@ -2,7 +2,7 @@
   "name": "decrypto-companion",
   "version": "1.0.0",
   "private": true,
-  "description": "Companion app for Decrypto board game",
+  "description": "Companion app for Decrypt",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",

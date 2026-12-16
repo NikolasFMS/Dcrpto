@@ -2,7 +2,7 @@
   "id": "./?app=dicrip-decoder-companion-v1",
   "name": "Decrypto Companion",
   "short_name": "Decrypto",
-  "description": "Offline companion app for Decrypto board game",
+  "description": "Decrypto board game",
   "start_url": "./index.html?app=dicrip-decoder-companion-v1",
   "scope": "./",
   "display": "standalone",
